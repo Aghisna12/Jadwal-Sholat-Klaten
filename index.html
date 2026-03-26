@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jadwal Sholat Klaten</title>
+  <meta name="description" content="Jadwal sholat harian lengkap dengan countdown waktu sholat berikutnya" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZM3845G5VX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-ZM3845G5VX');
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --primary:#2563eb;
+      --active:#16a34a;
+      --bg:linear-gradient(180deg,#eef2ff,#f8fafc);
+      --card:#ffffff;
+      --text:#0f172a;
+      --muted:#64748b;
+      --radius:20px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:'Poppins',sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+    }
+
+    .container{
+      width:100%;
+      max-width:420px;
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:26px;
+      box-shadow:0 20px 40px rgba(0,0,0,.12);
+      animation:fadeUp .8s ease;
+    }
+
+    header{text-align:center;margin-bottom:18px}
+    h1{margin:0;font-size:24px;color:var(--primary)}
+    .city{font-weight:600;margin-top:4px}
+    .date{font-size:14px;color:var(--muted)}
+    .clock{font-size:30px;font-weight:700;margin-top:8px}
+
+    .countdown{
+      margin:18px 0;
+      padding:16px;
+      border-radius:16px;
+      background:linear-gradient(135deg,#2563eb,#3b82f6);
+      color:#fff;
+      text-align:center;
+      box-shadow:0 10px 20px rgba(37,99,235,.35);
+    }
+
+    .countdown span{display:block}
+    .next{font-size:18px;opacity:.9}
+    .timeleft{font-size:28px;font-weight:700;letter-spacing:1px}
+
+    .schedule{margin-top:18px}
+    .item{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:12px 14px;
+      border-radius:14px;
+      margin-bottom:10px;
+      background:#f1f5f9;
+      font-size:15px;
+      transition:.3s ease;
+    }
+
+    .item:hover{transform:translateY(-2px)}
+
+    .item.active{
+      background:linear-gradient(90deg,#16a34a,#22c55e);
+      color:#fff;
+      font-weight:600;
+      box-shadow:0 8px 18px rgba(34,197,94,.45);
+    }
+
+    footer{text-align:center;margin-top:14px;font-size:12px;color:var(--muted)}
+
+    @keyframes fadeUp{
+      from{opacity:0;transform:translateY(20px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    .loader {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 10px;
+      border: 5px solid #FFF;
+      border-bottom-color: transparent;
+      border-radius: 50%;
+      animation: rotation 1s linear infinite;
+    }
+
+    @keyframes rotation {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media(max-width:480px){
+      body{padding:16px}
+      .container{padding:22px}
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Jadwal Sholat</h1>
+    <div class="city" id="city"></div>
+    <div class="date" id="date"></div>
+    <div class="clock" id="clock"></div>
+  </header>
+
+  <div class="countdown">
+    <span class="next" id="nextPrayer"><span class="loader"></span></span>
+    <span class="timeleft" id="countdown">Mohon Tunggu...</span>
+  </div>
+
+  <div class="schedule" id="schedule"></div>
+
+  <footer>
+    <h4>sumber : <a href="https://bimasislam.kemenag.go.id/jadwalshalat" target="_blank">Kementrian Agama RI</a></h4>
+    <br/>
+    ©2025 Jadwal Sholat • 🚀 <a href="https://github.com/Aghisna12" target="_blank" style="text-decoration: none;">Muhammad Gufron</a>
+    <br/>
+    ✨ insprated by Nur Ria
+  </footer>
+</div>
+
+<script>
+const city = 'Klaten';
+const cityEl = document.getElementById('city');
+const dateEl = document.getElementById('date');
+const clockEl = document.getElementById('clock');
+const scheduleEl = document.getElementById('schedule');
+const countdownEl = document.getElementById('countdown');
+const nextPrayerEl = document.getElementById('nextPrayer');
+
+function formatTime(date){
+  return date.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+
+function updateClock(){
+  const now = new Date();
+  clockEl.textContent = formatTime(now);
+}
+
+function setDate(date){
+  dateEl.textContent = date.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+
+async function getPrayerTimes(){
+  const now = new Date();
+  const res = await fetch(`https://jadwal-sholat.kecux12.workers.dev/?city=${city}&day=${now.getDate()}month=${now.getMonth() + 1}&year=${now.getFullYear()}`);
+  const data = await res.json();
+  cityEl.textContent = data[0].kabko + ' (' + data[0].provinsi + ')';
+  setDate(now);
+  return data[0].data;
+}
+
+function parseTime(time){
+  const [h,m] = time.split(':');
+  const d = new Date();
+  d.setHours(h,m,0,0);
+  return d;
+}
+
+function renderSchedule(times){
+  const prayers = ['imsak','subuh','dzuhur','ashar','maghrib','isya'];
+
+  scheduleEl.innerHTML = '';
+  const now = new Date();
+
+  let nextPrayer = null;
+  let nextTime = null;
+
+  prayers.forEach(p=>{
+    const time = parseTime(times[p]);
+    const isActive = now >= time && (!nextTime || now < nextTime);
+
+    if(time > now && !nextTime){
+      nextPrayer = p;
+      nextTime = time;
+    }
+
+    const div = document.createElement('div');
+    div.className = 'item' + (isActive ? ' active' : '');
+    div.innerHTML = `<span>${p.charAt(0).toUpperCase() + p.slice(1)}</span><span>${times[p]}</span>`;
+    scheduleEl.appendChild(div);
+  });
+
+  if(!nextTime){
+    nextPrayer = 'Imsak';
+    nextTime = parseTime(times['imsak']);
+    nextTime.setDate(nextTime.getDate()+1);
+  }
+
+  nextPrayerEl.textContent = 'Menuju ' + nextPrayer;
+
+  setInterval(()=>{
+    const diff = nextTime - new Date();
+    const h = String(Math.floor(diff/3600000)).padStart(2,'0');
+    const m = String(Math.floor(diff%3600000/60000)).padStart(2,'0');
+    const s = String(Math.floor(diff%60000/1000)).padStart(2,'0');
+    countdownEl.textContent = `${h}:${m}:${s}`;
+  },1000);
+}
+
+(async ()=>{
+  const times = await getPrayerTimes();
+  renderSchedule(times);
+  setInterval(updateClock,1000);
+  updateClock();
+})();
+</script>
+
+</body>
+</html>
