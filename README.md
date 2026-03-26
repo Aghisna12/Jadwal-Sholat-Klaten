@@ -1,5 +1,3 @@
----
-
 # 🕌 Jadwal Sholat Klaten
 
 Website sederhana dan ringan untuk menampilkan **jadwal sholat wilayah Klaten** secara real-time.
@@ -126,5 +124,3 @@ Jika project ini bermanfaat:
 Dibuat oleh:
 **Aghisna12**
 🔗 [https://github.com/Aghisna12](https://github.com/Aghisna12)
-
----
